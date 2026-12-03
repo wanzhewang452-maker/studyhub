@@ -11,6 +11,7 @@ import com.studyhub.mapper.GoalMapper;
 import com.studyhub.mapper.LearningRecordMapper;
 import com.studyhub.service.LearningRecordService;
 
+import com.studyhub.service.StatisticsCacheService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +27,8 @@ public class LearningRecordServiceImpl
 
     @Autowired
     private GoalMapper goalMapper;
-
+    @Autowired
+    private StatisticsCacheService statisticsCacheService;
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteLearningRecord(Integer userId, Integer recordId) {
@@ -70,7 +72,7 @@ public class LearningRecordServiceImpl
         if (goalRows != 1) {
             throw new BusinessException(500, "扣减学习时长失败");
         }
-
+        statisticsCacheService.evictAfterCommit(userId);
         return rows;
     }
 
@@ -115,7 +117,6 @@ public class LearningRecordServiceImpl
         record.setGoalId(dto.getGoalId());
         record.setTitle(dto.getTitle().trim());
         record.setDurationMinutes(dto.getDurationMinutes());
-
         // 4. 插入学习记录
         int recordRows = learningRecordMapper.insert(record);
 
@@ -127,8 +128,7 @@ public class LearningRecordServiceImpl
         if (record.getId() == null) {
             throw new BusinessException(500, "获取学习记录ID失败");
         }
-
-        // 6. 返回新记录ID
+        statisticsCacheService.evictAfterCommit(userId);
         return record.getId();
     }
 }

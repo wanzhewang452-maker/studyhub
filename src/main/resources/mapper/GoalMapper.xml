@@ -2,6 +2,15 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.studyhub.mapper.GoalMapper">
+    <update id="updateGoal">
+        UPDATE studyhub.goals
+        SET title = #{title},
+        target_minutes = #{targetMinutes},
+        updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{goalId}
+        AND user_id = #{userId}
+        AND completed_minutes &lt;= #{targetMinutes}
+    </update>
     <select id="getGoalPage" resultType="com.studyhub.entity.Goal">
         SELECT id, title, target_minutes, completed_minutes, created_at, updated_at
         FROM studyhub.goals
@@ -10,5 +19,15 @@
             AND title LIKE CONCAT('%', #{goalPageQueryDTO.title}, '%')
         </if>
         ORDER BY id DESC
+    </select>
+    <select id="findOwnedGoalForUpdate" resultType="com.studyhub.entity.Goal">
+        SELECT id,
+        title,
+        target_minutes,
+        completed_minutes
+        FROM studyhub.goals
+        WHERE id = #{goalId}
+        AND user_id = #{userId}
+        FOR UPDATE
     </select>
 </mapper>

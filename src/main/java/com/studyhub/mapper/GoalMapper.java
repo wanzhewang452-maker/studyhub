@@ -41,4 +41,8 @@ public interface GoalMapper {
             @Param("goalId") Integer goalId,
             @Param("durationMinutes") Integer durationMinutes
     );
+
+    Goal findOwnedGoalForUpdate(@Param("goalId") Integer goalId, @Param("userId") Integer userId);
+
+    int updateGoal(@Param("goalId") Integer goalId, @Param("title") String title, @Param("targetMinutes") Integer targetMinutes, @Param("userId") Integer userId);
 }

@@ -1,7 +1,9 @@
+
 package com.studyhub.config;
 
 import com.studyhub.filter.JwtAuthenticationFilter;
 import com.studyhub.utils.JwtUtil;
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -27,10 +29,19 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
+                        // 允许错误分派请求
+                        .dispatcherTypeMatchers(
+                                DispatcherType.ERROR
+                        ).permitAll()
+
+                        // 放行错误处理接口
+                        .requestMatchers("/error").permitAll()
+
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/","/index.html","/favicon.ico"
+                                "/", "/index.html", "/favicon.ico"
                         ).permitAll()
+
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/users/register",
@@ -43,7 +54,8 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(
                                 (request, response, e) ->
-                                        response.sendError(401))
+                                        response.sendError(401)
+                        )
                 )
 
                 .addFilterBefore(

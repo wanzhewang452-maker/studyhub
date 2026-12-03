@@ -1,3 +1,4 @@
+
 package com.studyhub.entity;
 
 import lombok.AllArgsConstructor;
@@ -18,6 +19,9 @@ public class User {
 
     @ToString.Exclude
     private String passwordHash;
+
+    // OSS 用户头像 Object Key
+    private String avatarKey;
 
     private Integer age;
 
